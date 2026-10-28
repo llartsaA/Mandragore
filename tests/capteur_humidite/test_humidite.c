@@ -22,10 +22,13 @@ int main(void)
       // 2. Attendre que la conversion soit terminée (timeout de 10ms)
       if (HAL_ADC_PollForConversion(&hadc1, 10) == HAL_OK)
       {
-          // 3. Récupérer la valeur brute (entre 0 et 4095)
-          adc_moisture_value = HAL_ADC_GetValue(&hadc1);
-      }
+          // Récupération de la valeur brute dans un premier temps
+          uint32_t raw_val = HAL_ADC_GetValue(&hadc1);
 
+          // Calcul corrigé avec des nombres décimaux (.0f) pour éviter le résultat égal à 0
+          // Note : Cette formule utilise l'échelle théorique (0 à 4095)
+          adc_moisture_value = ((4095.0f - raw_val) * 100) / 4095;
+      }
       // 4. Arrêter l'ADC pour économiser de l'énergie jusqu'à la prochaine lecture
       HAL_ADC_Stop(&hadc1);
 
