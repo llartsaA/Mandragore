@@ -77,6 +77,8 @@ void Error_Handler(void);
 #define FAN_PWM_GPIO_Port GPIOA
 #define BTN3_Pin GPIO_PIN_7
 #define BTN3_GPIO_Port GPIOA
+#define HEATER_Pin GPIO_PIN_0
+#define HEATER_GPIO_Port GPIOB
 #define PUMP_PWM_Pin GPIO_PIN_1
 #define PUMP_PWM_GPIO_Port GPIOB
 #define BTN1_Pin GPIO_PIN_2
@@ -85,6 +87,8 @@ void Error_Handler(void);
 #define T_JTMS_GPIO_Port GPIOA
 #define T_JTCK_Pin GPIO_PIN_14
 #define T_JTCK_GPIO_Port GPIOA
+#define BTN4_Pin GPIO_PIN_4
+#define BTN4_GPIO_Port GPIOB
 #define LCD_D4_Pin GPIO_PIN_5
 #define LCD_D4_GPIO_Port GPIOB
 #define LCD_D5_Pin GPIO_PIN_6
