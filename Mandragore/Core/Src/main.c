@@ -19,66 +19,67 @@ typedef struct
 {
   GPIO_TypeDef *port;
   uint16_t      pin;
-  uint8_t       etat_stable;   /* 1 = appuyé (après anti-rebond) */
-  uint8_t       dernier_brut;  /* dernière lecture brute          */
-  uint32_t      t_changement;  /* instant du dernier changement   */
+  uint8_t       etat_stable;   /* 1 = bouton appuyé */
+  uint8_t       dernier_brut;  /* dernière lecture brute */
+  uint32_t      t_changement;  /* instant du dernier changement */
 } Bouton_t;
 
 /* Mode de fonctionnement de la serre */
 typedef enum
 {
   MODE_AUTO = 0,   /* régulation automatique selon les seuils */
-  MODE_MANUEL      /* l'utilisateur pilote avec les boutons   */
+  MODE_MANUEL      /* l'utilisateur pilote avec les boutons */
 } Mode_t;
 
 /* Étapes de l'arrosage automatique */
 typedef enum
 {
-  ARROSAGE_VERIF = 0,  /* on regarde si la terre est trop sèche         */
-  ARROSAGE_POMPE,      /* la pompe tourne pendant duree_pompe           */
-  ARROSAGE_ATTENTE     /* on laisse l'eau diffuser avant de re-mesurer  */
+  ARROSAGE_VERIF = 0,  /* on regarde si la terre est trop sèche */
+  ARROSAGE_POMPE,      /* la pompe tourne pendant duree_pompe */
+  ARROSAGE_ATTENTE     /* on laisse l'eau diffuser avant de re-mesurer */
 } EtatArrosage_t;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-/* ---------- Mesures ---------- */
-#define VREF_MV             3300U  /* référence ADC = 3,3 V sur le Nucleo          */
-#define ADC_MAX             4095U  /* ADC 12 bits                                  */
-#define NB_MOYENNE          8U     /* nombre de mesures moyennées                  */
-#define TMP235_OFFSET_MV    500    /* TMP235 : 500 mV à 0 °C, pente 10 mV/°C       */
-#define HUM_SEC_MV          2000   /* A CALIBRER : sonde à l'air libre (sec)       */
-#define HUM_EAU_MV          1000   /* A CALIBRER : sonde dans un verre d'eau       */
-#define TEMP_MV_MIN         100U   /* < 100 mV (-40 °C) : capteur temp. en défaut  */
-#define TEMP_MV_MAX         2000U  /* > 2000 mV (150 °C) : capteur temp. en défaut */
-#define HUM_MV_MIN          200U   /* < 200 mV : capteur humidité débranché        */
+/* Mesures */
+#define VREF_MV             3300U  /* tension de référence ADC = 3,3 V */
+#define ADC_MAX             4095U  /* ADC 12 bits */
+#define NB_MOYENNE          8U     /* nombre de mesures moyennées */
+#define TMP235_OFFSET_MV    500    /* 500 mV à 0 °C */
+#define HUM_SEC_MV          2000   /* sonde à l'air libre (sec) */
+#define HUM_EAU_MV          1000   /* sonde dans un verre d'eau  */
+#define TEMP_MV_MIN         100U   /* valeur de temp min : 100 mV (-40 °C)  */
+#define TEMP_MV_MAX         2000U  /* valeur de temp max : 2000 mV (150 °C) */
+#define HUM_MV_MIN          200U   /* valeur d'humidité min : 200 mV */
+#define PERIODE_MESURE_MS   500U   /* mesure + affichage toutes les 500 ms */
 
-/* ---------- Seuils du mode AUTO (modifiables) ---------- */
+/* Seuils du mode AUTO */
 /* Températures en dixièmes de °C : 200 = 20,0 °C */
-#define TEMP_MIN_DIX        200    /* en dessous : chauffage ON                    */
-#define TEMP_MAX_DIX        250    /* au dessus  : ventilateur ON                  */
+#define TEMP_MIN_DIX        200    /* en dessous : chauffage ON */
+#define TEMP_MAX_DIX        250    /* au dessus  : ventilateur ON */
 #define HYST_TEMP_DIX       5      /* hystérésis 0,5 °C (évite les ON/OFF rapides) */
 
-#define HUM_TRES_SEC        20     /* humidité < 20 % : arrosage long              */
-#define HUM_SEC             50     /* humidité < 50 % : arrosage court             */
-#define POMPE_LONG_MS       3000U  /* durée de pompe si très sec                   */
-#define POMPE_COURT_MS      1000U  /* durée de pompe si sec                        */
-#define ATTENTE_ARROSAGE_MS 15000U /* attente avant de re-vérifier l'humidité      */
+#define HUM_TRES_SEC        20     /* humidité < 20 % : arrosage long */
+#define HUM_SEC             50     /* humidité < 50 % : arrosage court */
+#define POMPE_LONG_MS       3000U  /* durée d'allumage de la pompe si très sec */
+#define POMPE_COURT_MS      1000U  /* durée d'allumage de la pompe si sec */
+#define ATTENTE_ARROSAGE_MS 15000U /* attente avant de re-vérifier l'humidité */
 
-/* ---------- Sécurité mode MANUEL ---------- */
-#define POMPE_MANU_MAX_MS   10000U /* la pompe se coupe seule après 10 s           */
+/* Sécurité mode MANUEL */
+#define POMPE_MANU_MAX_MS   10000U /* la pompe se coupe seule après 10 s en mode manuel */
 
-/* ---------- Boutons ---------- */
+/* Boutons */
 #define NB_BOUTONS          4U
-#define BTN_VENTILO         0U     /* BTN1 (D7)  : ventilateur en manuel  */
-#define BTN_POMPE           1U     /* BTN2 (D10) : pompe en manuel        */
-#define BTN_MODE            2U     /* BTN3 (A7)  : bascule AUTO / MANUEL  */
-#define BTN_CHAUFFAGE       3U     /* BTN4 (D12) : chauffage en manuel    */
-
-/* ---------- Divers ---------- */
-#define PWM_PAS             1000U  /* Counter Period (999) + 1                     */
+#define BTN_VENTILO         0U     /* BTN1 (D7)  : ON/OFF ventilateur en mode manuel */
+#define BTN_POMPE           1U     /* BTN2 (D10) : ON/OFF pompe en mode manuel */
+#define BTN_MODE            2U     /* BTN3 (A7)  : bascule AUTO / MANUEL */
+#define BTN_CHAUFFAGE       3U     /* BTN4 (D12) : ON/OFF chauffage en mode manuel */
 #define ANTIREBOND_MS       30U
-#define PERIODE_MESURE_MS   500U   /* mesure + affichage toutes les 500 ms         */
+
+/* PWM */
+#define PWM_PAS             1000U  /* Counter Period (999) + 1 */
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -90,10 +91,10 @@ typedef enum
 /* USER CODE BEGIN PV */
 static Bouton_t boutons[NB_BOUTONS] =
 {
-  { BTN1_GPIO_Port, BTN1_Pin, 0, 0, 0 },   /* BTN1 : ventilateur       */
-  { BTN2_GPIO_Port, BTN2_Pin, 0, 0, 0 },   /* BTN2 : pompe             */
-  { BTN3_GPIO_Port, BTN3_Pin, 0, 0, 0 },   /* BTN3 : mode AUTO/MANUEL  */
-  { BTN4_GPIO_Port, BTN4_Pin, 0, 0, 0 },   /* BTN4 : chauffage         */
+  { BTN1_GPIO_Port, BTN1_Pin, 0, 0, 0 },   /* BTN1 : ventilateur */
+  { BTN2_GPIO_Port, BTN2_Pin, 0, 0, 0 },   /* BTN2 : pompe */
+  { BTN3_GPIO_Port, BTN3_Pin, 0, 0, 0 },   /* BTN3 : mode AUTO/MANUEL */
+  { BTN4_GPIO_Port, BTN4_Pin, 0, 0, 0 },   /* BTN4 : chauffage */
 };
 
 /* Mode et état voulu des actionneurs (1 = allumé) */
@@ -104,22 +105,22 @@ static uint8_t        chauffage_on  = 0;
 
 /* Arrosage automatique */
 static EtatArrosage_t etat_arrosage = ARROSAGE_VERIF;
-static uint32_t       t_arrosage    = 0;   /* début de l'étape en cours      */
-static uint32_t       duree_pompe   = 0;   /* durée de pompe choisie (ms)    */
+static uint32_t       t_arrosage    = 0;   /* début de l'étape en cours */
+static uint32_t       duree_pompe   = 0;   /* durée d'allumage de la pompe (ms) */
 static uint32_t       t_pompe_manu  = 0;   /* allumage de la pompe en manuel */
 
 /* Dernières mesures */
 static uint32_t       t_mesure      = 0;
 static uint16_t       mv_temp       = 0;
 static uint16_t       mv_hum        = 0;
-static int32_t        temp_dix      = 0;   /* température en dixièmes de °C  */
-static uint8_t        hum_pct       = 0;   /* humidité en %                  */
+static int32_t        temp_dix      = 0;   /* température en dixièmes de °C */
+static uint8_t        hum_pct       = 0;   /* humidité en % */
 static uint8_t        temp_valide   = 0;
 static uint8_t        hum_valide    = 0;
-static uint8_t        mesure_ok     = 0;   /* 1 dès la première mesure       */
+static uint8_t        mesure_ok     = 0;
 
-static char           tampon[128];
-static char           ligne[17];
+static char           tampon[128];	/* permet de construire les messages envoyés sur le port série */
+static char           ligne[17];	/* prépare les 16 caractères envoyés sur une ligne du LCD */
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -149,14 +150,13 @@ static void     LCD_Ecrire(uint8_t ligne_lcd, const char *txt);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-/* ================= UART ================= */
 static void UART_Envoyer(const char *txt)
 {
   HAL_UART_Transmit(&huart2, (uint8_t *)txt, (uint16_t)strlen(txt), 100);
 }
 
-/* ================= CAPTEURS (ADC) ================= */
-/* Lit un canal (ADC_CHANNEL_4 ou ADC_CHANNEL_5), moyenne NB_MOYENNE mesures, renvoie des mV */
+/* CAPTEURS (ADC) */
+/* Lit un canal (ADC_CHANNEL_4 ou ADC_CHANNEL_5), fait la moyenne NB_MOYENNE des mesures et renvoie des mV */
 static uint16_t ADC_Lire_mV(uint32_t canal)
 {
   ADC_ChannelConfTypeDef cfg = {0};
@@ -165,7 +165,7 @@ static uint16_t ADC_Lire_mV(uint32_t canal)
 
   cfg.Channel      = canal;
   cfg.Rank         = ADC_REGULAR_RANK_1;
-  cfg.SamplingTime = ADC_SAMPLINGTIME_COMMON_1;
+  cfg.SamplingTime = ADC_SAMPLINGTIME_COMMON_1;	/* définit le temps d'échantillonage du convertisseur ADC */
   HAL_ADC_ConfigChannel(&hadc1, &cfg);
 
   for (i = 0; i < NB_MOYENNE; i++)
@@ -177,7 +177,7 @@ static uint16_t ADC_Lire_mV(uint32_t canal)
     }
     HAL_ADC_Stop(&hadc1);
   }
-  return (uint16_t)(((somme / NB_MOYENNE) * VREF_MV) / ADC_MAX);
+  return (uint16_t)(((somme / NB_MOYENNE) * VREF_MV) / ADC_MAX);	/* calcul de la moyenne et conversion en mV */
 }
 
 /* TMP235 : 1 mV = 0,1 °C -> renvoie la température en dixièmes de °C */
@@ -189,7 +189,7 @@ static int32_t Temperature_dixiemes(uint16_t mv)
 /* Capteur capacitif : plus c'est humide, plus la tension baisse */
 static uint8_t Humidite_pourcent(uint16_t mv)
 {
-  int32_t p = ((int32_t)HUM_SEC_MV - (int32_t)mv) * 100 / (HUM_SEC_MV - HUM_EAU_MV);
+  int32_t p = ((int32_t)HUM_SEC_MV - (int32_t)mv) * 100 / (HUM_SEC_MV - HUM_EAU_MV);	/* (2000 - Vmesuré)/(2000 - 1000) */
   if (p < 0)   { p = 0; }
   if (p > 100) { p = 100; }
   return (uint8_t)p;
@@ -198,16 +198,16 @@ static uint8_t Humidite_pourcent(uint16_t mv)
 /* Mesure les 2 capteurs et vérifie que les valeurs sont plausibles */
 static void Mesurer(void)
 {
-  mv_temp     = ADC_Lire_mV(ADC_CHANNEL_4);   /* A2 : TMP235   */
-  mv_hum      = ADC_Lire_mV(ADC_CHANNEL_5);   /* A3 : humidité */
-  temp_dix    = Temperature_dixiemes(mv_temp);
-  hum_pct     = Humidite_pourcent(mv_hum);
-  temp_valide = ((mv_temp >= TEMP_MV_MIN) && (mv_temp <= TEMP_MV_MAX)) ? 1U : 0U;
-  hum_valide  = (mv_hum >= HUM_MV_MIN) ? 1U : 0U;
+  mv_temp     = ADC_Lire_mV(ADC_CHANNEL_4);   /* lit la tension du capteur de température */
+  mv_hum      = ADC_Lire_mV(ADC_CHANNEL_5);   /* lit la tension du capteur d'humidité */
+  temp_dix    = Temperature_dixiemes(mv_temp);	/* convertit la tension température en °C */
+  hum_pct     = Humidite_pourcent(mv_hum);	/* convertit la tension humidité en % */
+  temp_valide = ((mv_temp >= TEMP_MV_MIN) && (mv_temp <= TEMP_MV_MAX)) ? 1U : 0U; /* vérifie la validité de la valeur */
+  hum_valide  = (mv_hum >= HUM_MV_MIN) ? 1U : 0U;	/* vérifie la validité de la valeur */
   mesure_ok   = 1U;
 }
 
-/* ================= ACTIONNEURS ================= */
+/* ACTIONNEURS */
 static void PWM_Regler(uint32_t canal, uint8_t pourcent)
 {
   __HAL_TIM_SET_COMPARE(&htim3, canal, ((uint32_t)pourcent * PWM_PAS) / 100U);
@@ -218,7 +218,7 @@ static void Actionneurs_Appliquer(void)
 {
   uint8_t chauffe = chauffage_on;
 
-  /* L'alim 5 V fournit 1,2 A max : en mode AUTO, le chauffage est mis
+  /* L'alim 5 V fournit 0,9 A max : en mode AUTO, le chauffage est mis
      en pause pendant que la pompe tourne */
   if ((mode == MODE_AUTO) && pompe_on)
   {
@@ -240,8 +240,8 @@ static void Tout_Couper(void)
   Actionneurs_Appliquer();
 }
 
-/* ================= BOUTONS ================= */
-/* Renvoie 1 une seule fois au moment de l'appui (avec anti-rebond) */
+/* BOUTONS */
+/* Renvoie 1 au moment de l'appui (avec anti-rebond) */
 static uint8_t Bouton_Appui(Bouton_t *b)
 {
   uint8_t  brut       = (HAL_GPIO_ReadPin(b->port, b->pin) == GPIO_PIN_RESET) ? 1U : 0U;
@@ -260,8 +260,8 @@ static uint8_t Bouton_Appui(Bouton_t *b)
   return 0U;
 }
 
-/* ================= MODES ================= */
-/* BTN3 : passe de AUTO à MANUEL et inversement, en repartant de tout éteint */
+/* MODES */
+/* BTN3 : passe de AUTO à MANUEL et inversement */
 static void Mode_Basculer(void)
 {
   mode = (mode == MODE_AUTO) ? MODE_MANUEL : MODE_AUTO;
@@ -276,10 +276,10 @@ static void Mode_Basculer(void)
   }
 }
 
-/* AUTO : chauffage si trop froid, ventilateur si trop chaud (avec hystérésis) */
+/* AUTO : chauffage si trop froid, ventilateur si trop chaud */
 static void Auto_Temperature(void)
 {
-  if (!temp_valide)   /* capteur débranché ou valeur absurde : par sécurité on coupe */
+  if (!temp_valide)   /* capteur débranché ou valeur absurde, on coupe par sécurité */
   {
     chauffage_on = 0;
     ventilo_on   = 0;
@@ -314,7 +314,7 @@ static void Auto_Temperature(void)
 }
 
 /* AUTO : arrose pendant une durée qui dépend de la sécheresse, puis attend
-   que l'eau diffuse avant de re-mesurer (sans bloquer le programme) */
+   un certain temps avant de re-mesurer */
 static void Auto_Arrosage(void)
 {
   uint32_t maintenant = HAL_GetTick();
@@ -324,7 +324,7 @@ static void Auto_Arrosage(void)
     case ARROSAGE_VERIF:
       if (!hum_valide)
       {
-        duree_pompe = 0;                 /* capteur débranché : on n'arrose pas */
+        duree_pompe = 0;                 /* capteur débranché ou valeur absurde, on n'arrose pas */
       }
       else if (hum_pct < HUM_TRES_SEC)
       {
@@ -361,7 +361,7 @@ static void Auto_Arrosage(void)
 
     case ARROSAGE_ATTENTE:
     default:
-      if ((maintenant - t_arrosage) >= ATTENTE_ARROSAGE_MS)
+      if ((maintenant - t_arrosage) >= ATTENTE_ARROSAGE_MS)	/* attente avant la vérification de la mesure */
       {
         etat_arrosage = ARROSAGE_VERIF;
       }
@@ -397,7 +397,7 @@ static void Manuel_Gerer(const uint8_t appui[])
   }
 }
 
-/* ================= AFFICHAGE ================= */
+/* AFFICHAGE */
 /* Terminal série + écran LCD */
 static void Afficher(void)
 {
@@ -419,65 +419,65 @@ static void Afficher(void)
            "[%s] T=%s (%umV) | H=%u%% (%umV) | Ven=%s Pom=%s Chf=%s\r\n",
            txt_mode, txt_t, (unsigned)mv_temp, (unsigned)hum_pct, (unsigned)mv_hum,
            ventilo_on ? "ON" : "OFF", pompe_on ? "ON" : "OFF", chauffage_on ? "ON" : "OFF");
-  UART_Envoyer(tampon);
+  UART_Envoyer(tampon);	/* envoie le message à l'ordinateur par com série */
 
   /* Écran LCD : ligne 1 = mesures, ligne 2 = mode + état (1 = allumé) */
   snprintf(ligne, sizeof(ligne), "T:%s H:%u%%", txt_t, (unsigned)hum_pct);
-  LCD_Ecrire(0, ligne);
+  LCD_Ecrire(0, ligne);	/* affiche la temp et l'humidité */
   snprintf(ligne, sizeof(ligne), "%s V:%u P:%u C:%u", txt_mode,
            (unsigned)ventilo_on, (unsigned)pompe_on, (unsigned)chauffage_on);
-  LCD_Ecrire(1, ligne);
+  LCD_Ecrire(1, ligne);	/* affiche le mode et l'état des actionneurs (ON/OFF) */
 }
 
-/* ================= LCD HD44780 (mode 4 bits) ================= */
+/* LCD */
 static void delai_us(uint32_t us)
 {
-  volatile uint32_t n = us * 4U;   /* approximatif à 16 MHz (toujours >= us) */
+  volatile uint32_t n = us * 4U;   /* crée une temporisation */
   while (n--) { }
 }
 
 static void LCD_Quartet(uint8_t q)
 {
-  HAL_GPIO_WritePin(LCD_D4_GPIO_Port, LCD_D4_Pin, (q & 0x01U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(LCD_D4_GPIO_Port, LCD_D4_Pin, (q & 0x01U) ? GPIO_PIN_SET : GPIO_PIN_RESET);	/* envoi des 4 bits du LCD */
   HAL_GPIO_WritePin(LCD_D5_GPIO_Port, LCD_D5_Pin, (q & 0x02U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
   HAL_GPIO_WritePin(LCD_D6_GPIO_Port, LCD_D6_Pin, (q & 0x04U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
   HAL_GPIO_WritePin(LCD_D7_GPIO_Port, LCD_D7_Pin, (q & 0x08U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(LCD_E_GPIO_Port, LCD_E_Pin, GPIO_PIN_SET);     /* impulsion sur E */
+  HAL_GPIO_WritePin(LCD_E_GPIO_Port, LCD_E_Pin, GPIO_PIN_SET);	/* impulsion sur enable */
   delai_us(2);
   HAL_GPIO_WritePin(LCD_E_GPIO_Port, LCD_E_Pin, GPIO_PIN_RESET);
-  delai_us(50);                                                     /* > 37 µs par commande */
+  delai_us(50);
 }
 
 static void LCD_Envoyer(uint8_t octet, uint8_t rs)
 {
-  HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, rs ? GPIO_PIN_SET : GPIO_PIN_RESET);
-  LCD_Quartet(octet >> 4);       /* quartet haut d'abord */
-  LCD_Quartet(octet & 0x0FU);    /* puis quartet bas     */
+  HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, rs ? GPIO_PIN_SET : GPIO_PIN_RESET);	/* si RS = 0 on envoie une commande, si RS = 1 on affche un caractère */
+  LCD_Quartet(octet >> 4);       /* envoi des bits de poids fort */
+  LCD_Quartet(octet & 0x0FU);    /* envoi des bits de poids faible */
 }
 
-static void LCD_Commande(uint8_t cmd)
+static void LCD_Commande(uint8_t cmd)	/* envoie d'une commande */
 {
   LCD_Envoyer(cmd, 0U);
-  if (cmd <= 0x03U) { HAL_Delay(2); }   /* Clear / Home : 1,52 ms */
+  if (cmd <= 0x03U) { HAL_Delay(2); }	/* laisse du temps pour les commandes plus longues à être éxectuées */
 }
 
-static void LCD_Init(void)
+static void LCD_Init(void)	/* initialisation de l'écran */
 {
-  HAL_Delay(50);                                     /* > 40 ms après la mise sous tension */
+  HAL_Delay(50);
   HAL_GPIO_WritePin(LCD_RS_GPIO_Port, LCD_RS_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(LCD_E_GPIO_Port,  LCD_E_Pin,  GPIO_PIN_RESET);
-  LCD_Quartet(0x03U); HAL_Delay(5);                  /* séquence d'init (datasheet HD44780) */
+  LCD_Quartet(0x03U); HAL_Delay(5);
   LCD_Quartet(0x03U); HAL_Delay(1);
   LCD_Quartet(0x03U); HAL_Delay(1);
-  LCD_Quartet(0x02U); HAL_Delay(1);                  /* passage en mode 4 bits */
-  LCD_Commande(0x28U);   /* 4 bits, 2 lignes, police 5x8    */
-  LCD_Commande(0x08U);   /* affichage OFF                   */
-  LCD_Commande(0x01U);   /* effacer l'écran                 */
-  LCD_Commande(0x06U);   /* le curseur avance à droite      */
-  LCD_Commande(0x0CU);   /* affichage ON, curseur invisible */
+  LCD_Quartet(0x02U); HAL_Delay(1);
+  LCD_Commande(0x28U);	/* 4 bits, 2 lignes, police 5x8 */
+  LCD_Commande(0x08U);  /* affichage OFF */
+  LCD_Commande(0x01U);  /* effacer l'écran */
+  LCD_Commande(0x06U);  /* le curseur avance à droite */
+  LCD_Commande(0x0CU);  /* affichage ON, curseur invisible */
 }
 
-/* Écrit une ligne complète (0 ou 1), complétée par des espaces jusqu'à 16 caractères */
+/* Écrit une ligne (0 ou 1), complétée par des espaces jusqu'à 16 caractères */
 static void LCD_Ecrire(uint8_t ligne_lcd, const char *txt)
 {
   uint8_t i;
@@ -519,18 +519,18 @@ int main(void)
   MX_ADC1_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-  /* ADC : échantillonnage plus long (capteurs lents) + calibration */
+  /* initialisation de l'ADC */
   hadc1.Init.SamplingTimeCommon1 = ADC_SAMPLETIME_79CYCLES_5;
   HAL_ADC_Init(&hadc1);
   HAL_ADCEx_Calibration_Start(&hadc1);
 
-  /* PWM : démarrage des 3 canaux (ventilo, pompe, chauffage), tout éteint */
+  /* PWM : démarrage des 3 sorties (ventilo, pompe, chauffage), éteints par défaut */
   PWM_Regler(TIM_CHANNEL_1, 0);
   PWM_Regler(TIM_CHANNEL_4, 0);
   PWM_Regler(TIM_CHANNEL_3, 0);
-  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);   /* ventilateur (A6) */
-  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_4);   /* pompe (D3)       */
-  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3);   /* chauffage (D6)   */
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);   /* ventilateur */
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_4);   /* pompe */
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3);   /* chauffage */
   Tout_Couper();
 
   /* LCD */
@@ -538,7 +538,7 @@ int main(void)
   LCD_Ecrire(0, "Serre Mandragore");
   LCD_Ecrire(1, "Mode AUTO");
 
-  UART_Envoyer("\r\n===== SERRE MANDRAGORE - STM32G031K8 =====\r\n");
+  UART_Envoyer("\r\n SERRE MANDRAGORE - STM32G031K8 \r\n");
   UART_Envoyer("BTN3 : AUTO/MANUEL | en MANUEL : BTN1 ventilo, BTN2 pompe, BTN4 chauffage\r\n");
   HAL_Delay(1000);
   /* USER CODE END 2 */
@@ -553,19 +553,19 @@ int main(void)
     uint8_t appui[NB_BOUTONS];
     uint8_t i;
 
-    /* ----- 1) Lecture des 4 boutons (à chaque tour pour l'anti-rebond) ----- */
+    /* Lecture des 4 boutons */
     for (i = 0; i < NB_BOUTONS; i++)
     {
       appui[i] = Bouton_Appui(&boutons[i]);
     }
 
-    /* ----- 2) BTN3 : bascule AUTO <-> MANUEL ----- */
+    /* BTN3 : bascule AUTO <-> MANUEL */
     if (appui[BTN_MODE])
     {
       Mode_Basculer();
     }
 
-    /* ----- 3) Mesures + régulation de température + affichage (500 ms) ----- */
+    /* Mesures et affichage */
     if ((HAL_GetTick() - t_mesure) >= PERIODE_MESURE_MS)
     {
       t_mesure = HAL_GetTick();
@@ -577,7 +577,7 @@ int main(void)
       Afficher();
     }
 
-    /* ----- 4) Commande selon le mode ----- */
+    /* Commande selon le mode */
     if (mode == MODE_AUTO)
     {
       if (appui[BTN_VENTILO] || appui[BTN_POMPE] || appui[BTN_CHAUFFAGE])
@@ -594,7 +594,7 @@ int main(void)
       Manuel_Gerer(appui);
     }
 
-    /* ----- 5) Application sur les sorties ----- */
+    /* Application sur les sorties */
     Actionneurs_Appliquer();
 
     HAL_Delay(5);
