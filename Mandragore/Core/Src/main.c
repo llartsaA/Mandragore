@@ -226,8 +226,8 @@ static void Actionneurs_Appliquer(void)
   }
 
   PWM_Regler(TIM_CHANNEL_1, ventilo_on ? 100U : 0U);   /* ventilateur : tout ou rien */
-  PWM_Regler(TIM_CHANNEL_4, pompe_on   ? 100U : 0U);   /* pompe : tout ou rien       */
-  PWM_Regler(TIM_CHANNEL_3, chauffe     ? 100U : 0U);   /* chauffage : tout ou rien   */
+  PWM_Regler(TIM_CHANNEL_4, pompe_on   ? 100U : 0U);   /* pompe : tout ou rien */
+  PWM_Regler(TIM_CHANNEL_3, chauffe     ? 100U : 0U);   /* chauffage : tout ou rien */
 }
 
 /* Éteint tout et remet l'arrosage automatique au début */
