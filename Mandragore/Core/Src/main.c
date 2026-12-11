@@ -218,7 +218,7 @@ static void Actionneurs_Appliquer(void)
 {
   uint8_t chauffe = chauffage_on;
 
-  /* L'alim 5 V fournit 1 A max : en mode AUTO, le chauffage est mis
+  /* L'alim 5 V fournit 1,2 A max : en mode AUTO, le chauffage est mis
      en pause pendant que la pompe tourne */
   if ((mode == MODE_AUTO) && pompe_on)
   {
@@ -227,7 +227,7 @@ static void Actionneurs_Appliquer(void)
 
   PWM_Regler(TIM_CHANNEL_1, ventilo_on ? 100U : 0U);   /* ventilateur : tout ou rien */
   PWM_Regler(TIM_CHANNEL_4, pompe_on   ? 100U : 0U);   /* pompe : tout ou rien       */
-  HAL_GPIO_WritePin(HEATER_GPIO_Port, HEATER_Pin, chauffe ? GPIO_PIN_SET : GPIO_PIN_RESET);
+  PWM_Regler(TIM_CHANNEL_3, chauffe     ? 100U : 0U);   /* chauffage : tout ou rien   */
 }
 
 /* Éteint tout et remet l'arrosage automatique au début */
@@ -524,11 +524,13 @@ int main(void)
   HAL_ADC_Init(&hadc1);
   HAL_ADCEx_Calibration_Start(&hadc1);
 
-  /* PWM : démarrage des 2 canaux, puis tout éteint (chauffage compris) */
+  /* PWM : démarrage des 3 canaux (ventilo, pompe, chauffage), tout éteint */
   PWM_Regler(TIM_CHANNEL_1, 0);
   PWM_Regler(TIM_CHANNEL_4, 0);
+  PWM_Regler(TIM_CHANNEL_3, 0);
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);   /* ventilateur (A6) */
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_4);   /* pompe (D3)       */
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3);   /* chauffage (D6)   */
   Tout_Couper();
 
   /* LCD */
